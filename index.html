@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon programme muscu</title>
+<style>
+:root{--bg:#edf1f1;--card:#fff;--ink:#14201f;--mut:#5b6b6a;--line:#d5dddc;--acc:#1b6b66;--acc-ink:#fff;--soft:#dcebe9;--warn:#b84f17;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1515;--card:#182120;--ink:#e9f0ef;--mut:#93a5a3;--line:#2a3837;--acc:#5cc4b9;--acc-ink:#06201d;--soft:#1f3532;--warn:#f0894b;color-scheme:dark}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{max-width:640px;margin:0 auto;padding:16px 14px calc(150px + env(safe-area-inset-bottom,0px))}
+h1{font:700 26px/1.1 "Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;margin:4px 0 4px}
+h2{font-size:18px;margin:22px 0 10px}
+h3{font-size:16px;margin:0}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);font-weight:700}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.block{display:flex;width:100%}
+.row{display:flex;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc);font-weight:700;font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.wd{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;text-align:center;font-size:12px;min-height:70px;color:var(--ink)}
+.wd b{display:block;font-size:15px}
+.wd.today{border:2px solid var(--acc)}
+.wd .m{display:block;height:14px;font-size:13px;color:var(--acc)}
+.wd .t{display:block;font-size:10px;color:var(--mut);line-height:1.1;min-height:11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--mut);padding:4px 0}
+.day{aspect-ratio:1/1.05;border:1px solid var(--line);background:var(--card);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;padding:0}
+.day.out{visibility:hidden}
+.day.today{border:2px solid var(--acc)}
+.day.sel{background:var(--soft)}
+.day .t{font-size:10px;color:var(--mut);line-height:1}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--acc)}
+.dot.full{background:var(--acc)}
+.dot.none{border-color:transparent}
+.pic{background:#f2f0e8;border-radius:10px;overflow:hidden;margin:10px 0 8px}
+.pic img{display:block;width:100%;height:auto;mix-blend-mode:darken}
+.ex-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ex-h .n{font-weight:700;font-size:17px}
+.ex-h .s{color:var(--acc);font-weight:800;white-space:nowrap}
+.wt{color:var(--warn);font-weight:700;font-size:14px;margin:2px 0}
+details{margin:8px 0}
+summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}
+.set{display:grid;grid-template-columns:34px 1fr 1fr 48px;gap:8px;align-items:center;margin:8px 0}
+.set .l{font-weight:700;color:var(--mut)}
+.in{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;text-align:center;font-size:17px}
+.in::placeholder{color:var(--mut);opacity:.6}
+.ck{min-height:46px;border-radius:10px;border:2px solid var(--line);background:transparent;font-size:20px;color:var(--acc-ink)}
+.ck[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.lbl{font-size:12px;color:var(--mut);display:block;text-align:center;margin-top:-4px}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs button{border:0;background:transparent;min-height:58px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--acc);font-weight:700}
+#timer{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));background:var(--acc);color:var(--acc-ink);border-radius:14px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:6;max-width:616px;margin:0 auto}
+#timer.on{display:flex}
+#timer b{font-size:24px;font-variant-numeric:tabular-nums}
+#timer button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:38px;padding:0 10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:7;display:none}
+.back{border:0;background:transparent;color:var(--acc);font-weight:700;min-height:40px;padding:0;margin-bottom:4px}
+.list li{margin:5px 0}
+ul.list{padding-left:20px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.f{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.f label{font-size:12px;color:var(--mut);display:block}
+textarea.in{min-height:90px;padding:10px;text-align:left;font-size:13px}
+select.in{text-align:left}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="timer" role="timer" aria-label="Minuteur de repos"><span>Repos <b id="tt">0:00</b></span><span class="row"><button id="t15" type="button">+15 s</button><button id="tx" type="button">Passer</button></span></div>
+<div id="toast" role="status"></div>
+<nav class="tabs" id="tabs" aria-label="Navigation"></nav>
+<script>
+"use strict";
+/* ---------- Données du programme ---------- */
+var SESS=[
+{id:"d0",name:"Haut B lourd",day:"Lundi",kind:"Haut du corps",ex:[
+{id:"inc",n:"Développé incliné haltères",s:3,r:"6-10",w:"12-16 kg par main",rest:120,d:"Sur un banc incliné à environ 30°, haltères au-dessus de la poitrine. Descends jusqu'à effleurer les pectoraux, puis repousse. Cela travaille le haut des pectoraux. Charge lourde.",alt:"Banc incliné pris : développé couché haltères, mêmes séries."},
+{id:"pull",n:"Tractions (ou machine assistée)",s:3,r:"6-10",w:"poids du corps (ou machine assistée)",rest:120,d:"Suspendu à une barre, mains un peu plus larges que les épaules. Tire-toi jusqu'à passer le menton au-dessus de la barre, puis redescends bras tendus.",alt:"Si c'est trop dur : machine assistée ou tirage vertical. Sinon rowing un bras haltère."},
+{id:"press",n:"Développé militaire haltères",s:3,r:"6-10",w:"10-14 kg par main",rest:120,d:"Debout ou assis, haltères à hauteur des épaules. Pousse-les au-dessus de la tête jusqu'à tendre les bras, sans cambrer, puis redescends sous contrôle.",alt:"Debout ou assis, selon le banc disponible."},
+{id:"row",n:"Rowing un bras haltère",s:3,r:"8-10",w:"18-26 kg",rest:90,per:"par bras",d:"Une main et un genou sur un banc, dos plat. Tire l'haltère vers ta hanche en gardant le coude près du corps, puis redescends lentement. Change de côté.",alt:"Rowing penché avec deux haltères."},
+{id:"lat",n:"Élévations latérales",s:3,r:"15-20",w:"6-8 kg par main",rest:60,d:"Debout, haltères légers, bras le long du corps. Lève les bras sur les côtés jusqu'à la hauteur des épaules, sans balancer le buste, mouvement lent.",alt:"Haltères légers pris : poulie basse, un bras à la fois."},
+{id:"curlinc",n:"Curl incliné haltères",s:3,r:"10-12",w:"8-10 kg par main",rest:60,d:"Assis sur un banc incliné, bras qui pendent derrière le corps. Plie les coudes lentement. L'étirement en bas rend l'exercice très efficace.",alt:"Banc pris : curl debout aux haltères."}]},
+{id:"d1",name:"Bas A (cuisses)",day:"Mardi",kind:"Bas du corps",ex:[
+{id:"goblet",n:"Goblet squat kettlebell",s:4,r:"10-15",w:"kettlebell 16-24 kg",rest:120,d:"Kettlebell contre la poitrine, pieds un peu plus larges que les épaules. Descends en 3 secondes le plus bas possible, dos droit, marque 1 seconde de pause en bas, puis remonte.",alt:"Même mouvement avec un haltère tenu à deux mains, ou front squat."},
+{id:"bulg",n:"Fentes bulgares haltères",s:3,r:"8-12",w:"10-16 kg par main",rest:90,per:"par jambe",d:"Pied arrière posé sur le banc. Descends à la verticale sur la jambe avant, genou au-dessus du pied, puis remonte. Descente lente.",alt:"Banc pris : fentes marchées."},
+{id:"lunge",n:"Fentes marchées haltères",s:3,r:"10",w:"8-14 kg par main",rest:90,per:"par jambe",d:"Haltères en main. Fais un grand pas en avant, descends jusqu'à ce que les deux genoux soient à 90°, puis avance avec l'autre jambe.",alt:"Fentes arrière sur place si l'espace manque."},
+{id:"rdl1",n:"Soulevé de terre roumain une jambe",s:3,r:"8-12",w:"8-14 kg",rest:90,per:"par jambe",d:"Sur une jambe, penche le buste vers l'avant en envoyant l'autre jambe derrière toi, dos plat, haltère ou kettlebell en main. Remonte en serrant le fessier. Appuie-toi à un mur si tu perds l'équilibre.",alt:"Soulevé de terre roumain à deux jambes, mêmes séries."},
+{id:"calf1",n:"Mollets debout, une jambe",s:4,r:"12-20",w:"12-20 kg, une jambe ou deux",rest:60,per:"par jambe",d:"Sur une marche ou un disque, un haltère ou une kettlebell dans une main, l'autre main appuyée au mur. Monte sur la pointe du pied, pause en haut, puis redescends jusqu'à l'étirement complet.",alt:"Sur n'importe quelle marche ou un disque de 5 kg."},
+{id:"plank",n:"Gainage",s:3,r:"40-60",w:"poids du corps",rest:60,unit:"s",d:"Sur les avant-bras et la pointe des pieds. Corps aligné de la tête aux talons, abdos et fessiers serrés, sans creuser le dos. Tiens la position.",alt:"Planche sur les mains, ou dead bug."}]},
+{id:"d2",name:"Haut B variante",day:"Jeudi",kind:"Haut du corps",ex:[
+{id:"dc",n:"Développé couché haltères",s:3,r:"10-12",w:"14-18 kg par main",rest:90,d:"Allongé sur un banc, un haltère dans chaque main au-dessus de la poitrine. Descends jusqu'à effleurer les pectoraux, puis repousse. Pieds bien à plat. Charge un peu plus légère que lundi.",alt:"Banc pris : développé couché au sol, ou pompes lestées."},
+{id:"latpd",n:"Tirage vertical (ou tractions)",s:3,r:"10-12",w:"40-50 kg",rest:90,d:"Assis, cuisses sous le coussin. Tire la barre vers le haut de la poitrine en serrant les omoplates, coudes vers le bas, puis remonte lentement.",alt:"Machine prise : tractions, ou rowing un bras haltère."},
+{id:"press",n:"Développé militaire haltères",s:3,r:"10-12",w:"10-14 kg par main",rest:90,d:"Debout ou assis, haltères à hauteur des épaules. Pousse-les au-dessus de la tête jusqu'à tendre les bras, sans cambrer. Garde 2 répétitions en réserve.",alt:"Debout ou assis, selon le banc disponible."},
+{id:"brow",n:"Rowing penché haltères",s:3,r:"10-12",w:"12-18 kg par main",rest:90,d:"Genoux légèrement fléchis, buste penché, dos plat. Tire les haltères vers le bas du ventre en serrant les omoplates, puis redescends lentement.",alt:"Rowing un bras haltère."},
+{id:"lat",n:"Élévations latérales",s:4,r:"15-20",w:"6-8 kg par main",rest:60,d:"Même exercice que lundi, avec une série en plus. Charge légère, mouvement lent, sans balancer. C'est le muscle clé pour des épaules larges.",alt:"Haltères légers pris : poulie basse, un bras à la fois."},
+{id:"tri",n:"Extension triceps au-dessus de la tête",s:3,r:"10-15",w:"12-20 kg (un haltère, deux mains)",rest:75,d:"Un haltère tenu à deux mains derrière la tête, coudes pointés vers le haut. Tends les bras vers le plafond, puis redescends lentement.",alt:"Triceps à la poulie, mêmes séries."},
+{id:"curl",n:"Curl biceps haltères",s:2,r:"12-15",w:"8-12 kg par main",rest:60,d:"Debout, un haltère dans chaque main. Plie les coudes pour monter vers les épaules, coudes collés au corps, puis redescends lentement.",alt:"Curl marteau (paumes face à face)."}]},
+{id:"d3",name:"Bas B (ischios et fessiers)",day:"Vendredi",kind:"Bas du corps",ex:[
+{id:"rdl",n:"Soulevé de terre roumain haltères",s:4,r:"8-12",w:"14-22 kg par main",rest:120,d:"Haltères devant les cuisses. Pousse les fesses vers l'arrière, jambes presque tendues, dos plat, en 3 secondes, jusqu'à sentir l'arrière des cuisses. Remonte en serrant les fessiers.",alt:"Haltères pris : kettlebell lourde, ou hip thrust en premier."},
+{id:"hip",n:"Hip thrust haltère ou kettlebell",s:4,r:"10-15",w:"16-30 kg sur les hanches",rest:90,d:"Haut du dos sur le banc, pieds au sol, haltère ou kettlebell posé sur les hanches. Monte les hanches jusqu'à aligner genoux, hanches et épaules, serre les fessiers 1 seconde, puis redescends.",alt:"Banc pris : pont fessier au sol avec haltère."},
+{id:"front",n:"Front squat kettlebell",s:3,r:"10-12",w:"kettlebell 16-20 kg, ou 12-16 kg par main",rest:90,d:"Kettlebell tenue devant l'épaule (ou une dans chaque main), coudes hauts. Descends en squat avec le buste bien droit, puis remonte.",alt:"Goblet squat lourd."},
+{id:"stepup",n:"Montées sur banc (step-up)",s:3,r:"10-12",w:"8-14 kg par main",rest:75,per:"par jambe",d:"Un pied sur le banc, haltères en main. Monte en poussant avec la jambe sur le banc, sans t'aider de l'autre jambe, puis redescends lentement.",alt:"Fentes marchées."},
+{id:"swing",n:"Kettlebell swing",s:4,r:"15",w:"kettlebell 16-24 kg",rest:75,d:"Kettlebell entre les jambes, hanches en arrière. Pousse fort les hanches vers l'avant pour projeter la kettlebell à hauteur de poitrine. Les bras ne font que guider.",alt:"Swing à un bras, 3 × 10 par bras."},
+{id:"calf",n:"Mollets debout",s:4,r:"12-20",w:"12-20 kg",rest:60,d:"Sur une marche ou un disque, haltères en main. Monte sur la pointe des pieds, pause en haut, puis redescends jusqu'à l'étirement complet.",alt:"Mollets une jambe, plus difficile."}]},
+{id:"d4",name:"Rattrapage full body",day:"Quand tu rates une séance",kind:"Tout le corps",ex:[
+{id:"sq",n:"Squat barre ou goblet squat",s:3,r:"8-10",w:"barre 40-60 kg, ou kettlebell 20-28 kg",rest:120,d:"Barre sur le haut du dos (ou kettlebell contre la poitrine pour le goblet). Descends dos droit, cuisses au moins parallèles au sol, puis remonte en poussant dans les talons.",alt:"Goblet squat lourd."},
+{id:"dc",n:"Développé couché haltères",s:3,r:"8-12",w:"14-18 kg par main",rest:90,d:"Allongé sur un banc, un haltère dans chaque main au-dessus de la poitrine. Descends jusqu'à effleurer les pectoraux, puis repousse. Pieds bien à plat.",alt:"Banc pris : développé couché au sol."},
+{id:"row",n:"Rowing un bras haltère",s:3,r:"8-12",w:"18-26 kg",rest:90,per:"par bras",d:"Une main et un genou sur un banc, dos plat. Tire l'haltère vers ta hanche en gardant le coude près du corps, puis redescends lentement.",alt:"Rowing penché avec deux haltères."},
+{id:"rdl",n:"Soulevé de terre roumain haltères",s:3,r:"8-10",w:"14-22 kg par main",rest:90,d:"Haltères devant les cuisses. Pousse les fesses vers l'arrière, jambes presque tendues, dos plat. Remonte en serrant les fessiers.",alt:"Kettlebell lourde."},
+{id:"press",n:"Développé militaire haltères",s:3,r:"8-10",w:"10-14 kg par main",rest:90,d:"Debout ou assis, haltères à hauteur des épaules. Pousse-les au-dessus de la tête jusqu'à tendre les bras, sans cambrer, puis redescends sous contrôle.",alt:"Debout ou assis, selon le banc."},
+{id:"lat",n:"Élévations latérales",s:3,r:"12-20",w:"6-8 kg par main",rest:60,d:"Debout, haltères légers, bras le long du corps. Lève les bras sur les côtés jusqu'à la hauteur des épaules, sans balancer le buste.",alt:"Poulie basse, un bras à la fois."},
+{id:"curl",n:"Curl biceps haltères",s:2,r:"10-15",w:"8-12 kg par main",rest:60,d:"Debout, un haltère dans chaque main. Plie les coudes pour monter vers les épaules, coudes collés au corps, puis redescends lentement.",alt:"Curl marteau."},
+{id:"tri",n:"Extension triceps au-dessus de la tête",s:2,r:"10-15",w:"12-20 kg (un haltère, deux mains)",rest:60,d:"Un haltère tenu à deux mains derrière la tête, coudes pointés vers le haut. Tends les bras vers le plafond, puis redescends lentement.",alt:"Triceps à la poulie."}]}
+];
+SESS.forEach(function(s){s.ex.forEach(function(e,i){e.img="img/"+s.id+"e"+i+".png"})});
+var PLAN={1:"d0",2:"d1",4:"d2",5:"d3"};
+var DAYN=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+var DAYS3=["dim","lun","mar","mer","jeu","ven","sam"];
+function sessById(id){for(var i=0;i<SESS.length;i++)if(SESS[i].id===id)return SESS[i];return null}
+
+/* ---------- Utilitaires ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pad(n){return n<10?"0"+n:""+n}
+function key(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parse(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function fmtLong(d){return new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long"}).format(d)}
+function planned(k){var d=parse(k);var w=d.getDay();return PLAN[w]||(w===3?"rest":null)}
+function num(v){var x=parseFloat(String(v).replace(",","."));return isFinite(x)?x:null}
+function $(s,r){return (r||document).querySelector(s)}
+
+/* ---------- Données de l'utilisateur ---------- */
+var LOG={days:{},body:[],updated:0};
+var store={mode:"local"};
+function loadLocal(){try{var t=localStorage.getItem("muscu-log-v1");if(t){var o=JSON.parse(t);if(o&&o.days)LOG=o;if(!LOG.body)LOG.body=[]}}catch(e){}}
+var saveTimer=null;
+function save(){
+  LOG.updated=Date.now();
+  try{localStorage.setItem("muscu-log-v1",JSON.stringify(LOG))}catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(remoteSave,900);
+}
+async function remoteSave(){
+  if(!store.ref)return;
+  try{await store.ref.set({json:JSON.stringify(LOG),updated:LOG.updated})}catch(e){store.mode="local";updateStatus()}
+}
+async function initRemote(){
+  try{
+    if(!(window.claude&&claude.use))return;
+    var db=await claude.use("db");var user=await claude.use("user");
+    if(!db||!user)return;
+    var id=await user.id();
+    store.ref=db.collection("data/users/"+id).doc("log");
+    var snap=await store.ref.get();
+    var d=null;
+    if(snap){var ex=typeof snap.exists==="function"?snap.exists():snap.exists;if(ex!==false){d=typeof snap.data==="function"?snap.data():snap}}
+    store.mode="cloud";
+    if(d&&d.json){
+      var r=JSON.parse(d.json);
+      if(r&&r.days&&(r.updated||0)>(LOG.updated||0)){LOG=r;if(!LOG.body)LOG.body=[];try{localStorage.setItem("muscu-log-v1",JSON.stringify(LOG))}catch(e){}render()}
+      else if(LOG.updated>(r.updated||0))remoteSave();
+    }else if(LOG.updated)remoteSave();
+    updateStatus();
+  }catch(e){store.mode="local";store.ref=null;updateStatus()}
+}
+function updateStatus(){var el=$("#status");if(el)el.textContent=store.mode==="cloud"?"Tes données sont enregistrées sur ton compte et suivent ton téléphone.":"Tes données sont enregistrées sur cet appareil seulement. Utilise la sauvegarde ci-dessous pour ne rien perdre."}
+function dayRec(k,sid){var r=LOG.days[k];if(!r){r=LOG.days[k]={s:sid,ex:{},done:false}}if(sid)r.s=sid;return r}
+function lastSets(exId,beforeKey){
+  var ks=Object.keys(LOG.days).sort().reverse();
+  for(var i=0;i<ks.length;i++){
+    if(ks[i]>=beforeKey)continue;
+    var sets=(LOG.days[ks[i]].ex||{})[exId];
+    if(sets&&sets.some(function(x){return x&&x.ok}))return sets.filter(function(x){return x&&x.ok});
+  }
+  return null;
+}
+function dayState(k){var r=LOG.days[k];if(!r)return 0;if(r.done)return 2;var any=Object.keys(r.ex||{}).some(function(id){return r.ex[id].some(function(x){return x&&x.ok})});return any?1:0}
+
+/* ---------- Navigation ---------- */
+var V={tab:"today",sess:null,date:null,calMonth:null,calSel:null};
+var TABS=[["today","Aujourd'hui","M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"],["cal","Calendrier","M7 2v3M17 2v3M3 8h18M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"],["sess","Séances","M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"],["prog","Progrès","M3 20h18M6 16l4-5 3 3 5-7"],["more","Plus","M5 12h.01M12 12h.01M19 12h.01"]];
+function drawTabs(){
+  $("#tabs").innerHTML=TABS.map(function(t){
+    var cur=(V.tab===t[0])&&!V.sess;
+    return '<button type="button" data-tab="'+t[0]+'"'+(cur?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+t[2]+'"/></svg>'+t[1]+'</button>';
+  }).join("");
+}
+function go(tab){V.tab=tab;V.sess=null;render();window.scrollTo(0,0)}
+function openSession(k,sid){V.sess=sid;V.date=k;render();window.scrollTo(0,0)}
+
+/* ---------- Vues ---------- */
+function weekKeys(base){
+  var d=new Date(base);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);var out=[];
+  for(var i=0;i<7;i++){out.push(key(d));d.setDate(d.getDate()+1)}return out;
+}
+function wlab(k){var r=LOG.days[k],p=r&&r.s?r.s:planned(k);if(p==="rest")return "Actif";if(!p)return "";var n=sessById(p).name.split(" ");return p==="d4"?"Full":n[0]+" "+(n[1]||"")}
+function viewToday(){
+  var now=new Date(),k=key(now),pid=planned(k),h="";
+  var existing=LOG.days[k];var sid=existing&&existing.s&&existing.s!=="rest"?existing.s:pid;
+  h+='<h1>'+esc(fmtLong(now).replace(/^./,function(c){return c.toUpperCase()}))+'</h1>';
+  var s=sid&&sid!=="rest"?sessById(sid):null;
+  if(s){
+    var st=dayState(k);
+    h+='<div class="card"><span class="pill">'+esc(s.kind)+'</span><h2 style="margin:8px 0 2px">'+esc(s.name)+'</h2><p class="mut small" style="margin:0 0 12px">'+s.ex.length+' exercices · environ 60 min'+(st===2?' · terminée':st===1?' · commencée':'')+'</p><button class="btn block" type="button" data-open="'+k+'|'+s.id+'">'+(st===1?"Reprendre la séance":st===2?"Revoir la séance":"Commencer la séance")+'</button></div>';
+  }else{
+    h+='<div class="card"><span class="pill">Repos</span><h2 style="margin:8px 0 2px">'+(pid==="rest"?"Repos actif":"Jour de repos")+'</h2><p class="mut small" style="margin:0">'+(pid==="rest"?"Marche, mobilité et gainage léger. Pas de jambes aujourd'hui.":"Marche 8 000 à 10 000 pas, mange bien et dors 7 à 9 h.")+'</p></div>';
+    h+='<button class="btn ghost block" type="button" data-tab="more">Voir la séance de repos actif</button>';
+  }
+  h+='<h2>Cette semaine</h2><div class="week">';
+  var wk=weekKeys(now),done=0;
+  wk.forEach(function(wkk){
+    var d=parse(wkk),p=planned(wkk),r=LOG.days[wkk],st=dayState(wkk);
+    if(st===2)done++;
+    h+='<button type="button" class="wd'+(wkk===k?" today":"")+'" data-day="'+wkk+'" aria-label="'+esc(fmtLong(d))+'">'+DAYS3[d.getDay()]+'<b>'+d.getDate()+'</b><span class="t">'+esc(wlab(wkk))+'</span><span class="m">'+(st===2?"✓":st===1?"…":"")+'</span></button>';
+  });
+  h+='</div><p class="mut small">'+done+' séance'+(done>1?"s":"")+' terminée'+(done>1?"s":"")+' sur 4 prévues cette semaine.</p>';
+  h+='<button class="btn ghost block" type="button" data-open="'+k+'|d4" style="margin-top:8px">Séance de rattrapage full body</button>';
+  return h;
+}
+function viewCal(){
+  var now=new Date();
+  if(!V.calMonth)V.calMonth=new Date(now.getFullYear(),now.getMonth(),1);
+  if(!V.calSel)V.calSel=key(now);
+  var m=V.calMonth,first=new Date(m.getFullYear(),m.getMonth(),1),lead=(first.getDay()+6)%7,dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  var title=new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric"}).format(m);
+  var h='<div class="row sp"><button class="btn ghost" type="button" data-cal="-1" aria-label="Mois précédent">‹</button><h1 style="margin:0;text-transform:capitalize">'+esc(title)+'</h1><button class="btn ghost" type="button" data-cal="1" aria-label="Mois suivant">›</button></div><div class="cal" style="margin-top:12px">';
+  ["L","M","M","J","V","S","D"].forEach(function(x){h+='<div class="h">'+x+'</div>'});
+  for(var i=0;i<lead;i++)h+='<div class="day out"></div>';
+  for(var d=1;d<=dim;d++){
+    var dt=new Date(m.getFullYear(),m.getMonth(),d),k=key(dt),r=LOG.days[k],p=r&&r.s?r.s:planned(k),st=dayState(k);
+    var short=p==="rest"?"actif":p?sessById(p).name.split(" ").slice(0,2).join(" "):"";
+    h+='<button type="button" class="day'+(k===key(now)?" today":"")+(k===V.calSel?" sel":"")+'" data-sel="'+k+'" aria-label="'+esc(fmtLong(dt))+'">'+d+'<span class="t">'+esc(short.replace("Haut B","Haut").replace("Bas A","Bas A").replace("Bas B","Bas B").replace("Rattrapage full","Full"))+'</span><span class="dot'+(st===2?" full":st===1?"":" none")+'"></span></button>';
+  }
+  h+='</div>';
+  var sk=V.calSel,sd=parse(sk),r=LOG.days[sk],sp=r&&r.s?r.s:planned(sk);
+  h+='<div class="card" style="margin-top:14px"><h3>'+esc(fmtLong(sd).replace(/^./,function(c){return c.toUpperCase()}))+'</h3>';
+  var s=sp&&sp!=="rest"?sessById(sp):null;
+  h+='<p class="mut small" style="margin:4px 0 10px">'+(s?esc(s.name)+(dayState(sk)===2?" · terminée":dayState(sk)===1?" · commencée":""):sp==="rest"?"Repos actif":"Repos")+'</p>';
+  if(s)h+='<button class="btn block" type="button" data-open="'+sk+'|'+s.id+'">Ouvrir la séance</button>';
+  h+='<label class="small mut" for="pick" style="display:block;margin:12px 0 4px">Faire une autre séance ce jour-là</label><select class="in" id="pick"><option value="">Choisir…</option>'+SESS.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+'</option>'}).join("")+'</select></div>';
+  h+='<p class="mut small">Cercle plein : séance terminée. Cercle vide : séance commencée.</p>';
+  return h;
+}
+function viewSessList(){
+  var h='<h1>Séances</h1><p class="mut small">Touche une séance pour la faire aujourd\'hui.</p>';
+  SESS.forEach(function(s){
+    h+='<button type="button" class="card" style="display:block;width:100%;text-align:left" data-open="'+key(new Date())+'|'+s.id+'"><div class="row sp"><div><b>'+esc(s.name)+'</b><div class="mut small">'+esc(s.day)+' · '+s.ex.length+' exercices</div></div><span class="pill">'+esc(s.kind)+'</span></div></button>';
+  });
+  return h;
+}
+function sessionView(){
+  var s=sessById(V.sess),k=V.date,rec=LOG.days[k],h="";
+  var total=s.ex.reduce(function(a,e){return a+e.s},0);
+  h+='<button class="back" type="button" data-back="1">‹ Retour</button><h1>'+esc(s.name)+'</h1><p class="mut small" style="margin:0">'+esc(fmtLong(parse(k)))+' · garde 1 à 3 répétitions en réserve</p>';
+  h+='<div class="bar" aria-hidden="true"><i id="pb"></i></div><p class="small mut" id="pt" style="margin:0 0 10px"></p>';
+  s.ex.forEach(function(e,xi){
+    var last=lastSets(e.id,k),saved=rec&&rec.ex&&rec.ex[e.id]||[];
+    h+='<section class="card" data-ex="'+e.id+'" data-rest="'+e.rest+'"><div class="ex-h"><span class="n">'+esc(e.n)+'</span><span class="s">'+e.s+' × '+esc(e.r)+(e.unit||"")+'</span></div>';
+    h+='<div class="wt">Poids de départ : '+esc(e.w)+(e.per?" · "+esc(e.per):"")+'</div>';
+    h+='<div class="pic"><img src="'+e.img+'" width="499" height="244" alt="Exercice '+esc(e.n)+' : position de départ puis d\'arrivée" loading="lazy" decoding="async"></div>';
+    h+='<details><summary>Comment faire et alternative</summary><p class="small" style="margin:4px 0">'+esc(e.d)+'</p><p class="small mut" style="margin:6px 0 0"><b>Si le matériel est pris :</b> '+esc(e.alt)+'</p></details>';
+    if(last)h+='<p class="small mut" style="margin:0 0 4px">Dernière fois : '+last.map(function(x){return (e.unit==="s"?"":(x.kg!=null&&x.kg!==""?x.kg+" kg × ":""))+x.r+(e.unit||"")}).join(", ")+'</p>';
+    for(var i=0;i<e.s;i++){
+      var sv=saved[i]||{},pre=last?(last[i]||last[last.length-1]):null;
+      var kg=sv.kg!=null?sv.kg:(pre&&pre.kg!=null?pre.kg:""),rp=sv.r!=null?sv.r:(pre&&pre.r!=null?pre.r:"");
+      h+='<div class="set" data-i="'+i+'"><span class="l">S'+(i+1)+'</span>';
+      if(e.unit==="s"){h+='<span class="mut small" style="text-align:center">temps</span>'}
+      else h+='<input class="in" type="text" inputmode="decimal" aria-label="Poids en kg, série '+(i+1)+'" placeholder="kg" value="'+esc(kg)+'" data-f="kg">';
+      h+='<input class="in" type="text" inputmode="numeric" aria-label="'+(e.unit==="s"?"Secondes":"Répétitions")+', série '+(i+1)+'" placeholder="'+(e.unit==="s"?"sec":"reps")+'" value="'+esc(rp)+'" data-f="r"><button type="button" class="ck" aria-label="Valider la série '+(i+1)+'" aria-pressed="'+(sv.ok?"true":"false")+'" data-ck="1">'+(sv.ok?"✓":"")+'</button></div>';
+    }
+    h+='</section>';
+  });
+  h+='<button class="btn block" type="button" data-finish="1">'+(rec&&rec.done?"Séance terminée ✓":"Terminer la séance")+'</button>';
+  setTimeout(function(){progress(total)},0);
+  return h;
+}
+function progress(total){
+  var s=sessById(V.sess);if(!s)return;
+  var rec=LOG.days[V.date],n=0;
+  total=total||s.ex.reduce(function(a,e){return a+e.s},0);
+  if(rec)s.ex.forEach(function(e){(rec.ex[e.id]||[]).forEach(function(x){if(x&&x.ok)n++})});
+  var pb=$("#pb"),pt=$("#pt");if(pb)pb.style.width=Math.round(100*n/total)+"%";if(pt)pt.textContent=n+" série"+(n>1?"s":"")+" sur "+total;
+}
+function spark(vals,w,h){
+  if(vals.length<2)return "";
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),sp=(mx-mn)||1;
+  var pts=vals.map(function(v,i){return (i*(w-6)/(vals.length-1)+3).toFixed(1)+","+(h-4-(v-mn)*(h-8)/sp).toFixed(1)}).join(" ");
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img" aria-label="Évolution"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/></svg>';
+}
+function viewProg(){
+  var h='<h1>Progrès</h1><h2 style="margin-top:8px">Tes charges</h2>';
+  var names={};SESS.forEach(function(s){s.ex.forEach(function(e){if(!names[e.id])names[e.id]=e})});
+  var hist={};
+  Object.keys(LOG.days).sort().forEach(function(k){
+    var ex=LOG.days[k].ex||{};
+    Object.keys(ex).forEach(function(id){
+      var ok=ex[id].filter(function(x){return x&&x.ok});if(!ok.length)return;
+      var best=ok.reduce(function(a,x){var kg=num(x.kg)||0,r=num(x.r)||0;return (kg>a.kg||(kg===a.kg&&r>a.r))?{kg:kg,r:r}:a},{kg:-1,r:0});
+      (hist[id]=hist[id]||[]).push({k:k,kg:best.kg,r:best.r,sets:ok});
+    });
+  });
+  var ids=Object.keys(hist);
+  if(!ids.length)h+='<div class="card mut">Rien pour l\'instant. Valide des séries pendant une séance et tes progrès apparaîtront ici.</div>';
+  ids.sort(function(a,b){return hist[b][hist[b].length-1].k.localeCompare(hist[a][hist[a].length-1].k)}).forEach(function(id){
+    var e=names[id],hh=hist[id],lastE=hh[hh.length-1],isS=e.unit==="s";
+    var best=hh.reduce(function(a,x){return x.kg>a.kg||(x.kg===a.kg&&x.r>a.r)?x:a},hh[0]);
+    h+='<details class="card"><summary style="justify-content:space-between"><span>'+esc(e.n)+'</span><span class="mut small">'+(isS?best.r+" s":best.kg>0?best.kg+" kg × "+best.r:best.r+" reps")+'</span></summary>';
+    h+='<div style="margin:6px 0">'+spark(hh.map(function(x){return isS||x.kg<=0?x.r:x.kg}),280,50)+'</div><table><tr><th>Date</th><th>Séries validées</th></tr>';
+    hh.slice(-6).reverse().forEach(function(x){h+='<tr><td>'+esc(x.k.split("-").reverse().slice(0,2).join("/"))+'</td><td>'+x.sets.map(function(y){return esc((isS||num(y.kg)==null?"":y.kg+"×")+y.r)}).join(" · ")+'</td></tr>'});
+    h+='</table></details>';
+  });
+  h+='<h2>Poids et tour de taille</h2><div class="card"><div class="f"><div><label for="bw">Poids (kg)</label><input class="in" id="bw" type="text" inputmode="decimal" placeholder="75"></div><div><label for="bt">Taille (cm)</label><input class="in" id="bt" type="text" inputmode="decimal" placeholder="optionnel"></div><button class="btn" type="button" data-body="1">Ajouter</button></div>';
+  var b=LOG.body.slice().sort(function(a,c){return a.d.localeCompare(c.d)});
+  if(b.length){
+    h+='<div style="margin:12px 0 4px">'+spark(b.filter(function(x){return x.w!=null}).map(function(x){return x.w}),300,60)+'</div><table><tr><th>Date</th><th>Poids</th><th>Taille</th></tr>';
+    b.slice(-6).reverse().forEach(function(x){h+='<tr><td>'+esc(x.d.split("-").reverse().slice(0,2).join("/"))+'</td><td>'+(x.w!=null?x.w+" kg":"–")+'</td><td>'+(x.t!=null?x.t+" cm":"–")+'</td></tr>'});
+    h+='</table>';
+    var w=b.filter(function(x){return x.w!=null});
+    if(w.length>=2){var days=(parse(w[w.length-1].d)-parse(w[0].d))/864e5;if(days>=7){var rate=(w[w.length-1].w-w[0].w)/days*7;h+='<p class="small mut" style="margin:8px 0 0">Rythme : '+(rate>=0?"+":"")+rate.toFixed(2).replace(".",",")+' kg par semaine. Objectif : +0,2 à +0,3 kg.</p>'}}
+  }else h+='<p class="small mut" style="margin:10px 0 0">Pèse-toi 3 à 4 fois par semaine à jeun, et mesure ta taille une fois par semaine.</p>';
+  h+='</div>';
+  return h;
+}
+function viewMore(){
+  return '<h1>Plus</h1>'+
+  '<details class="card" open><summary>Séance de repos actif (mercredi)</summary><ol class="list"><li><b>Cardio facile, 20-30 min :</b> tapis en marche inclinée (pente 8-12 %, 5-5,5 km/h) ou vélo tranquille. Tu dois pouvoir parler.</li><li><b>Mobilité, 10 min :</b> fente basse 30 s par côté, rotations du haut du dos à quatre pattes (10 par côté), chevilles genou contre mur (10 par côté), épaules avec un bâton (10 passages).</li><li><b>Gainage léger :</b> planche 3 × 30-40 s, puis dead bug 2 × 10 par côté.</li><li><b>Pump léger, optionnel :</b> élévations latérales 2 × 20 (4-6 kg) et curl 2 × 15 (6-8 kg), avec 5 répétitions en réserve.</li></ol><p class="small mut">À éviter : les jambes, les charges lourdes et l\'échec.</p></details>'+
+  '<details class="card"><summary>Escaliers (machine ou tapis incliné)</summary><ul class="list"><li><b>Après le haut du corps</b> (lundi, jeudi) : 5 min d\'échauffement, puis 6 à 8 fois (1 min rapide, 1 min lente), puis 3 min de retour au calme.</li><li><b>Après les jambes :</b> seulement en version modérée, 10-15 min, après les exercices de charge, plutôt le vendredi.</li><li>Ne t\'appuie pas sur les barres. Ajoute 100-200 kcal ces jours-là.</li></ul></details>'+
+  '<details class="card"><summary>Progression</summary><ul class="list"><li>Reste dans la fourchette de répétitions. Quand tu atteins le haut sur toutes les séries, ajoute 2 kg aux haltères.</li><li>Arrête chaque série à 1-3 répétitions de l\'échec. Les 2 premières semaines, garde 3 répétitions en réserve.</li><li>Repos : 2-3 min sur les gros mouvements, 1-2 min sur les autres.</li><li>Semaine allégée (moitié moins de séries) toutes les 6 à 8 semaines.</li><li>Jambes avec peu de charge : descente en 3 secondes, pause de 1 seconde en bas, exercices à une jambe.</li></ul></details>'+
+  '<details class="card"><summary>Nutrition et récupération</summary><ul class="list"><li>Surplus de +200 à +300 kcal, prise de poids de 0,2 à 0,3 kg par semaine maximum.</li><li>Protéines : 120-150 g par jour (1,6 à 2 g par kg).</li><li>Créatine monohydrate : 3-5 g par jour, tous les jours.</li><li>Dors 7 à 9 h et marche 8 000 à 10 000 pas par jour.</li><li>Si ta taille augmente bien plus vite que ton poids, baisse de 150-200 kcal.</li><li>Vers 80-82 kg, si les abdos ne se voient pas, fais une petite sèche de 6 à 8 semaines.</li></ul></details>'+
+  '<details class="card"><summary>Mes données</summary><p class="small mut" id="status"></p><button class="btn ghost block" type="button" data-export="1">Copier ma sauvegarde</button><p class="small mut" id="exmsg" style="margin:6px 0"></p><label class="small mut" for="imp">Restaurer une sauvegarde</label><textarea class="in" id="imp" placeholder="Colle ta sauvegarde ici"></textarea><button class="btn block" type="button" data-import="1" style="margin-top:8px">Restaurer</button></details>';
+}
+function render(){
+  drawTabs();
+  var a=$("#app");
+  if(V.sess)a.innerHTML=sessionView();
+  else if(V.tab==="cal")a.innerHTML=viewCal();
+  else if(V.tab==="sess")a.innerHTML=viewSessList();
+  else if(V.tab==="prog")a.innerHTML=viewProg();
+  else if(V.tab==="more"){a.innerHTML=viewMore();updateStatus()}
+  else a.innerHTML=viewToday();
+}
+
+/* ---------- Minuteur et messages ---------- */
+var tEnd=0,tInt=null;
+function toast(m){var t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.x);toast.x=setTimeout(function(){t.style.display="none"},2200)}
+function startTimer(sec){tEnd=Date.now()+sec*1000;$("#timer").classList.add("on");clearInterval(tInt);tInt=setInterval(tick,250);tick()}
+function tick(){
+  var left=Math.ceil((tEnd-Date.now())/1000);
+  if(left<=0){clearInterval(tInt);$("#tt").textContent="0:00";try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}toast("Repos terminé");setTimeout(function(){$("#timer").classList.remove("on")},1500);return}
+  $("#tt").textContent=Math.floor(left/60)+":"+pad(left%60);
+}
+$("#t15").addEventListener("click",function(){tEnd+=15000;tick()});
+$("#tx").addEventListener("click",function(){clearInterval(tInt);$("#timer").classList.remove("on")});
+
+/* ---------- Événements ---------- */
+function saveSet(secEl,i){
+  var id=secEl.getAttribute("data-ex"),row=secEl.querySelector('.set[data-i="'+i+'"]');
+  var rec=dayRec(V.date,V.sess);if(!rec.ex[id])rec.ex[id]=[];
+  var kgEl=row.querySelector('[data-f="kg"]'),rEl=row.querySelector('[data-f="r"]'),ck=row.querySelector("[data-ck]");
+  var old=rec.ex[id][i]||{};
+  rec.ex[id][i]={kg:kgEl?kgEl.value.trim().replace(",","."):"",r:rEl.value.trim(),ok:old.ok||false};
+  return rec.ex[id][i];
+}
+document.addEventListener("input",function(ev){
+  var el=ev.target;if(!el.matches||!el.matches('.set .in'))return;
+  var sec=el.closest("[data-ex]"),row=el.closest(".set");
+  saveSet(sec,+row.getAttribute("data-i"));save();
+});
+document.addEventListener("click",async function(ev){
+  var t=ev.target.closest("button,[data-open]");if(!t)return;
+  if(t.hasAttribute("data-tab")){go(t.getAttribute("data-tab"));return}
+  if(t.hasAttribute("data-open")){var p=t.getAttribute("data-open").split("|");openSession(p[0],p[1]);return}
+  if(t.hasAttribute("data-back")){V.sess=null;render();return}
+  if(t.hasAttribute("data-day")){V.calSel=t.getAttribute("data-day");V.calMonth=null;var d=parse(V.calSel);V.calMonth=new Date(d.getFullYear(),d.getMonth(),1);go("cal");return}
+  if(t.hasAttribute("data-sel")){V.calSel=t.getAttribute("data-sel");render();return}
+  if(t.hasAttribute("data-cal")){var m=V.calMonth;V.calMonth=new Date(m.getFullYear(),m.getMonth()+ +t.getAttribute("data-cal"),1);render();return}
+  if(t.hasAttribute("data-ck")){
+    var sec=t.closest("[data-ex]"),row=t.closest(".set"),i=+row.getAttribute("data-i");
+    var rv=row.querySelector('[data-f="r"]').value.trim();
+    var rec0=saveSet(sec,i);
+    if(!rv&&t.getAttribute("aria-pressed")!=="true"){toast("Entre d'abord tes répétitions");return}
+    var on=t.getAttribute("aria-pressed")!=="true";
+    rec0.ok=on;t.setAttribute("aria-pressed",on?"true":"false");t.textContent=on?"✓":"";
+    save();progress();
+    if(on)startTimer(+sec.getAttribute("data-rest")||75);
+    return;
+  }
+  if(t.hasAttribute("data-finish")){
+    var r=dayRec(V.date,V.sess);r.done=!r.done;save();t.textContent=r.done?"Séance terminée ✓":"Terminer la séance";toast(r.done?"Bravo, séance enregistrée":"Séance rouverte");return;
+  }
+  if(t.hasAttribute("data-body")){
+    var w=num($("#bw").value),tl=num($("#bt").value);
+    if(w==null&&tl==null){toast("Entre ton poids ou ta taille");return}
+    var k=key(new Date()),f=LOG.body.filter(function(x){return x.d===k})[0];
+    if(f){if(w!=null)f.w=w;if(tl!=null)f.t=tl}else LOG.body.push({d:k,w:w,t:tl});
+    save();render();toast("Ajouté");return;
+  }
+  if(t.hasAttribute("data-export")){
+    var txt=JSON.stringify(LOG),msg=$("#exmsg");
+    try{await navigator.clipboard.writeText(txt);msg.textContent="Sauvegarde copiée. Colle-la dans une note pour la garder."}catch(e){msg.textContent="Copie impossible ici. Appuie longtemps sur le texte ci-dessous.";var ta=document.createElement("textarea");ta.className="in";ta.readOnly=true;ta.value=txt;msg.after(ta);ta.select()}
+    return;
+  }
+  if(t.hasAttribute("data-import")){
+    try{var o=JSON.parse($("#imp").value);if(!o||!o.days)throw 0;LOG=o;if(!LOG.body)LOG.body=[];save();toast("Sauvegarde restaurée");render()}catch(e){toast("Sauvegarde non reconnue")}
+    return;
+  }
+});
+document.addEventListener("change",function(ev){
+  if(ev.target.id==="pick"&&ev.target.value){var sid=ev.target.value,k=V.calSel;dayRec(k,sid);save();openSession(k,sid)}
+});
+
+loadLocal();
+render();
+initRemote();
+</script>
+</body>
+</html>
