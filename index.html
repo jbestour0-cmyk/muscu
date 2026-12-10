@@ -126,7 +126,16 @@ var SESS=[
 {id:"bulg",n:"Fentes bulgares haltères",s:3,r:"8-10",w:"10-16 kg par main",rest:90,per:"par jambe",d:"Pied arrière posé sur le banc. Descends à la verticale sur la jambe avant, genou au-dessus du pied, puis remonte. Descente lente.",alt:"Banc pris : fentes marchées."},
 {id:"press",n:"Développé militaire haltères",s:3,r:"8-10",w:"10-14 kg par main",rest:90,d:"Debout ou assis, haltères à hauteur des épaules. Pousse-les au-dessus de la tête jusqu'à tendre les bras, sans cambrer, puis redescends sous contrôle.",alt:"Debout ou assis, selon le banc."},
 {id:"calf",n:"Mollets debout",s:3,r:"12-15",w:"12-20 kg",rest:60,d:"Sur une marche ou un disque, haltères en main. Monte sur la pointe des pieds, pause en haut, puis redescends jusqu'à l'étirement complet.",alt:"Mollets une jambe, plus difficile."},
-{id:"lat",n:"Élévations latérales",s:3,r:"12-20",w:"6-8 kg par main",rest:60,d:"Debout, haltères légers, bras le long du corps. Lève les bras sur les côtés jusqu'à la hauteur des épaules, sans balancer le buste.",alt:"Poulie basse, un bras à la fois."}]}
+{id:"lat",n:"Élévations latérales",s:3,r:"12-20",w:"6-8 kg par main",rest:60,d:"Debout, haltères légers, bras le long du corps. Lève les bras sur les côtés jusqu'à la hauteur des épaules, sans balancer le buste.",alt:"Poulie basse, un bras à la fois."}]},
+{id:"d5",name:"Maison sans matériel",day:"Dépannage à la maison",kind:"Tout le corps",ex:[
+{id:"bwsq",n:"Squat tempo",s:4,r:"15-20",w:"poids du corps",rest:75,d:"Pieds un peu plus larges que les épaules, bras tendus devant toi. Descends en 3 secondes le plus bas possible, dos droit, marque 1 seconde de pause en bas, puis remonte vite.",alt:"Trop facile : squat sauté, 3 × 10."},
+{id:"push",n:"Pompes",s:4,r:"8-20",w:"poids du corps, proche de l'échec",rest:90,d:"Mains sous les épaules, corps droit de la tête aux talons. Descends la poitrine près du sol en 2 secondes, puis repousse.",alt:"Trop dur : pompes sur les genoux. Trop facile : pieds surélevés sur une chaise."},
+{id:"bulgbw",n:"Fentes bulgares (pied sur une chaise)",s:3,r:"10-15",w:"poids du corps",rest:75,per:"par jambe",d:"Pied arrière posé sur une chaise solide. Descends à la verticale sur la jambe avant, genou au-dessus du pied, en 3 secondes, puis remonte.",alt:"Chaise instable : fentes arrière sur place."},
+{id:"bridge",n:"Pont fessier une jambe",s:3,r:"12-15",w:"poids du corps",rest:60,per:"par jambe",d:"Allongé sur le dos, un pied au sol, l'autre jambe tendue. Monte les hanches en serrant le fessier, marque 1 seconde en haut, puis redescends lentement.",alt:"Trop dur : pont fessier à deux jambes."},
+{id:"pike",n:"Pompes pike (épaules)",s:3,r:"8-15",w:"poids du corps",rest:90,d:"Mains et pieds au sol, fesses en l'air, en V inversé. Fléchis les bras pour descendre la tête entre les mains, puis repousse.",alt:"Trop facile : pieds surélevés sur une chaise."},
+{id:"super",n:"Superman (dos)",s:3,r:"12-15",w:"poids du corps, tiens 2 s en haut",rest:60,d:"Allongé sur le ventre, bras tendus devant. Lève les bras, la poitrine et les jambes en même temps, tiens 2 secondes en haut, puis redescends.",alt:"Avec une table solide : rowing inversé dessous."},
+{id:"calf1bw",n:"Mollets une jambe",s:4,r:"15-25",w:"poids du corps",rest:60,per:"par jambe",d:"Un pied sur une marche, une main appuyée au mur. Monte sur la pointe du pied, pause 1 seconde en haut, puis redescends jusqu'à l'étirement complet.",alt:"Sur le sol, sans marche."},
+{id:"plank",n:"Gainage",s:3,r:"45-60",w:"poids du corps",rest:60,unit:"s",d:"Sur les avant-bras et la pointe des pieds. Corps aligné de la tête aux talons, abdos et fessiers serrés, sans creuser le dos. Tiens la position.",alt:"Planche sur les mains, ou dead bug."}]}
 ];
 SESS.forEach(function(s){s.ex.forEach(function(e,i){e.img="img/"+s.id+"e"+i+".png"})});
 var PLAN={1:"d0",2:"d1",4:"d2",5:"d3"};
@@ -208,7 +217,7 @@ function weekKeys(base){
   var d=new Date(base);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);var out=[];
   for(var i=0;i<7;i++){out.push(key(d));d.setDate(d.getDate()+1)}return out;
 }
-function wlab(k){var r=LOG.days[k],p=r&&r.s?r.s:planned(k);if(p==="rest")return "Actif";if(!p)return "";var n=sessById(p).name.split(" ");return p==="d4"?"Full":n[0]+" "+(n[1]||"")}
+function wlab(k){var r=LOG.days[k],p=r&&r.s?r.s:planned(k);if(p==="rest")return "Actif";if(!p)return "";var n=sessById(p).name.split(" ");return p==="d4"?"Full":p==="d5"?"Maison":n[0]+" "+(n[1]||"")}
 function viewToday(){
   var now=new Date(),k=key(now),pid=planned(k),h="";
   var existing=LOG.days[k];var sid=existing&&existing.s&&existing.s!=="rest"?existing.s:pid;
@@ -230,6 +239,7 @@ function viewToday(){
   });
   h+='</div><p class="mut small">'+done+' séance'+(done>1?"s":"")+' terminée'+(done>1?"s":"")+' sur 4 prévues cette semaine.</p>';
   h+='<button class="btn ghost block" type="button" data-open="'+k+'|d4" style="margin-top:8px">Séance de rattrapage full body</button>';
+  h+='<button class="btn ghost block" type="button" data-open="'+k+'|d5" style="margin-top:8px">Séance maison sans matériel</button>';
   return h;
 }
 function viewCal(){
@@ -244,7 +254,7 @@ function viewCal(){
   for(var d=1;d<=dim;d++){
     var dt=new Date(m.getFullYear(),m.getMonth(),d),k=key(dt),r=LOG.days[k],p=r&&r.s?r.s:planned(k),st=dayState(k);
     var short=p==="rest"?"actif":p?sessById(p).name.split(" ").slice(0,2).join(" "):"";
-    h+='<button type="button" class="day'+(k===key(now)?" today":"")+(k===V.calSel?" sel":"")+'" data-sel="'+k+'" aria-label="'+esc(fmtLong(dt))+'">'+d+'<span class="t">'+esc(short.replace("Haut B","Haut").replace("Bas A","Bas A").replace("Bas B","Bas B").replace("Rattrapage full","Full"))+'</span><span class="dot'+(st===2?" full":st===1?"":" none")+'"></span></button>';
+    h+='<button type="button" class="day'+(k===key(now)?" today":"")+(k===V.calSel?" sel":"")+'" data-sel="'+k+'" aria-label="'+esc(fmtLong(dt))+'">'+d+'<span class="t">'+esc(short.replace("Haut B","Haut").replace("Bas A","Bas A").replace("Bas B","Bas B").replace("Rattrapage full","Full").replace("Maison sans","Maison"))+'</span><span class="dot'+(st===2?" full":st===1?"":" none")+'"></span></button>';
   }
   h+='</div>';
   var sk=V.calSel,sd=parse(sk),r=LOG.days[sk],sp=r&&r.s?r.s:planned(sk);
